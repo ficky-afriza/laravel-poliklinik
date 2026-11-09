@@ -12,11 +12,11 @@ class JadwalPeriksaController extends Controller
     public function index(){
         $dokter = Auth::user();
         $jadwalPeriksas = JadwalPeriksa::where('id_dokter', $dokter->id)->orderBy('hari')->get();
-        return view('admin.dokter.jadwal-periksa.index', compact('jadwalPeriksas'));
+        return view('dokter.jadwal-periksa.index', compact('jadwalPeriksas'));
     }
 
     public function create(){
-        return view('admin.dokter.jadwal-periksa.create');
+        return view('dokter.jadwal-periksa.create');
     }
 
     public function store(Request $request){
@@ -40,7 +40,7 @@ class JadwalPeriksaController extends Controller
 
     public function edit($id){
         $jadwalPeriksa = JadwalPeriksa::findOrFail($id);
-        return view('admin.dokter.jadwal-periksa.edit', compact('jadwalPeriksa'));
+        return view('dokter.jadwal-periksa.edit', compact('jadwalPeriksa'));
     }
 
     public function update(Request $request, string $id){
