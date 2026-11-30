@@ -6,11 +6,19 @@
             Data Dokter
         </h2>
 
-        <a href="{{ route('dokter.create') }}" class="ml-auto inline-flex shrink-0 items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary/90 
+        <div class="ml-auto flex flex-wrap items-center justify-end gap-2">
+        <a href="{{ route('admin.export', ['type' => 'dokter', 'format' => 'excel']) }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition">
+            <i class="fas fa-file-excel"></i> Excel
+        </a>
+        <a href="{{ route('admin.export', ['type' => 'dokter', 'format' => 'pdf']) }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-semibold transition">
+            <i class="fas fa-file-pdf"></i> PDF
+        </a>
+        <a href="{{ route('dokter.create') }}" class="inline-flex shrink-0 items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary/90
                   text-white rounded-xl text-sm font-semibold transition">
             <i class="fas fa-plus text-sm"></i>
             Tambah Dokter
         </a>
+        </div>
     </div>
 
     {{-- Card Table --}}

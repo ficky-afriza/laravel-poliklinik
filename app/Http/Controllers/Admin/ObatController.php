@@ -11,6 +11,7 @@ class ObatController extends Controller
     public function index()
     {
         $obats = Obat::all();
+
         return view('admin.obat.index', compact('obats'));
     }
 
@@ -21,17 +22,14 @@ class ObatController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'nama_obat' => 'required|string',
             'kemasan' => 'nullable|string|max:35',
             'harga' => 'required|integer|min:0',
+            'stok' => 'required|integer|min:0',
         ]);
 
-        Obat::create([
-            'nama_obat' => $request->nama_obat,
-            'kemasan' => $request->kemasan,
-            'harga' => $request->harga
-        ]);
+        Obat::create($validated);
 
         return redirect()
             ->route('obat.index')
@@ -42,24 +40,23 @@ class ObatController extends Controller
     public function edit(string $id)
     {
         $obat = Obat::findOrFail($id);
+
         return view('admin.obat.edit')->with([
-            'obat' => $obat
+            'obat' => $obat,
         ]);
     }
-public function update(Request $request, string $id)
+
+    public function update(Request $request, string $id)
     {
-        $request->validate([
+        $validated = $request->validate([
             'nama_obat' => 'required|string',
             'kemasan' => 'nullable|string|max:35',
             'harga' => 'required|integer|min:0',
+            'stok' => 'required|integer|min:0',
         ]);
 
         $obat = Obat::findOrFail($id);
-        $obat->update([
-            'nama_obat' => $request->nama_obat,
-            'kemasan' => $request->kemasan,
-            'harga' => $request->harga
-        ]);
+        $obat->update($validated);
 
         return redirect()
             ->route('obat.index')

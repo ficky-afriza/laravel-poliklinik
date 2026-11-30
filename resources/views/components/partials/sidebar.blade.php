@@ -97,6 +97,11 @@
                 <i class="fas fa-house-medical w-4 text-center"></i>
                 Pendaftaran Periksa
             </a>
+            <a href="{{ route('pasien.riwayat.index') }}"
+                class="{{ $baseLink }} {{ request()->routeIs('pasien.riwayat.*') ? $active : $inactive }}">
+                <i class="fas fa-clock-rotate-left w-4 text-center"></i>
+                Riwayat Pendaftaran
+            </a>
         </div>
         @endif
 
@@ -139,6 +144,13 @@
 
     </div>
 
+    <div class="px-3 pb-3">
+        <a href="{{ route('profile.edit') }}"
+           class="{{ $baseLink }} {{ request()->routeIs('profile.*') ? $active : $inactive }}">
+            <i class="fas fa-user-gear w-4 text-center"></i>
+            Profil & Ganti Password
+        </a>
+    </div>
 
     {{-- ================= LOGOUT ================= --}}
     <div class="p-4 border-t border-white/10">

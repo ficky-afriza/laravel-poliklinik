@@ -31,8 +31,6 @@
 
                     <form action="{{ route('pasien.daftar.submit') }}" method="POST">
                         @csrf
-                        <input type="hidden" name="id_pasien" value="{{ $user->id }}">
-
                         {{-- Nomor RM --}}
                         <div class="mb-4">
                             <label class="font-semibold block mb-1">
@@ -49,15 +47,15 @@
                                 Pilih Poli
                             </label>
 
-                            <select name="id_poli" id="poliSelect" class="w-full border-2 rounded-lg p-2">
+                            <select name="id_poli" id="poliSelect" class="w-full border-2 rounded-lg p-2" required>
                                 <option value="">-- Pilih Poli --</option>
                                 @foreach ($polis as $poli)
-                                <option value="{{ $poli->id }}">
+                                <option value="{{ $poli->id }}" @selected(old('id_poli') == $poli->id)>
                                     {{ $poli->nama_poli }}
                                 </option>
                                 @endforeach
                             </select>
-
+                            @error('id_poli')<p class="text-sm text-red-600 mt-1">{{ $message }}</p>@enderror
                         </div>
 
                         {{-- Pilih Jadwal --}}
@@ -66,11 +64,12 @@
                                 Pilih Jadwal Periksa
                             </label>
 
-                            <select name="id_jadwal" id="jadwalSelect" class="w-full border-2 rounded-lg p-2">
+                            <select name="id_jadwal" id="jadwalSelect" class="w-full border-2 rounded-lg p-2" required>
                                 <option value="">-- Pilih Jadwal --</option>
 
                                 @foreach ($jadwals as $jadwal)
-                                <option value="{{ $jadwal->id }}" data-poli="{{ $jadwal->dokter->id_poli }}">
+                                <option value="{{ $jadwal->id }}" data-poli="{{ $jadwal->dokter->id_poli }}"
+                                    @selected(old('id_jadwal') == $jadwal->id)>
                                     {{ $jadwal->hari }}
                                     {{ $jadwal->jam_mulai }} - {{ $jadwal->jam_selesai }}
                                     Dr. {{ $jadwal->dokter->nama ?? '--' }}
@@ -78,15 +77,17 @@
                                 @endforeach
 
                             </select>
+                            @error('id_jadwal')<p class="text-sm text-red-600 mt-1">{{ $message }}</p>@enderror
                         </div>
 
                         {{-- Keluhan --}}
                         <div class="mb-6">
                             <label class="font-semibold block mb-1">
-                                Keluhan
+                                Keluhan <span class="text-red-500">*</span>
                             </label>
-                            <textarea name="keluhan" rows="3" class="w-full border-2 rounded-lg p-2"
-                                placeholder="Tulis keluhan anda..."></textarea>
+                            <textarea name="keluhan" rows="3" class="w-full border-2 rounded-lg p-2" required
+                                placeholder="Tulis keluhan anda...">{{ old('keluhan') }}</textarea>
+                            @error('keluhan')<p class="text-sm text-red-600 mt-1">{{ $message }}</p>@enderror
                         </div>
 
                         <div class="flex justify-end">
@@ -110,8 +111,14 @@
     const jadwalSelect = document.getElementById("jadwalSelect")
     const jadwalOptions = jadwalSelect.querySelectorAll("option")
 
-    poliSelect.addEventListener("change", function(){
-        let poliId = this.value
+    function filterJadwal(clearSelection = false){
+        const poliId = poliSelect.value
+        let selectedScheduleIsValid = false
+
+        if(clearSelection){
+            jadwalSelect.value = ""
+        }
+
         jadwalOptions.forEach(option => {
             if(option.value === ""){
                 option.style.display = "block"
@@ -119,12 +126,17 @@
             }
             if(option.dataset.poli === poliId){
                 option.style.display = "block"
+                if(option.value === jadwalSelect.value) selectedScheduleIsValid = true
             }else{
                 option.style.display = "none"
             }
         })
-        jadwalSelect.value = ""
-    })
+
+        if(!selectedScheduleIsValid) jadwalSelect.value = ""
+    }
+
+    poliSelect.addEventListener("change", () => filterJadwal(true))
+    filterJadwal()
         })
     </script>
     @endpush
