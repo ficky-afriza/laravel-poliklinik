@@ -10,6 +10,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('daftar_poli', function (Blueprint $table) {
+            $table->index('id_jadwal');
             $table->dropUnique(['id_jadwal', 'no_antrian']);
         });
 
@@ -34,6 +35,7 @@ return new class extends Migration
         Schema::table('daftar_poli', function (Blueprint $table) {
             $table->dropUnique(['no_antrian']);
             $table->unique(['id_jadwal', 'no_antrian']);
+            $table->dropIndex(['id_jadwal']);
         });
     }
 };

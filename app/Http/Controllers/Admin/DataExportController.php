@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Exports\ArrayExport;
+use App\Exports\ViewExport;
 use App\Http\Controllers\Controller;
 use App\Models\Obat;
 use App\Models\User;
@@ -20,7 +20,7 @@ class DataExportController extends Controller
         $filename = $type.'-'.now()->format('Ymd-His');
 
         if ($format === 'excel') {
-            return Excel::download(new ArrayExport($rows, $headings), $filename.'.xlsx');
+            return Excel::download(new ViewExport($title, $headings, $rows), $filename.'.xlsx');
         }
 
         return Pdf::loadView('admin.export.pdf', compact('title', 'headings', 'rows'))

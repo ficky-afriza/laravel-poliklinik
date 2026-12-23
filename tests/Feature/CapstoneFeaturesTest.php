@@ -11,6 +11,7 @@ use App\Models\Poli;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 use Tests\TestCase;
 
 class CapstoneFeaturesTest extends TestCase
@@ -156,7 +157,11 @@ class CapstoneFeaturesTest extends TestCase
 
     public function test_all_roles_can_change_password_and_validation_errors_are_scoped(): void
     {
-        foreach (['admin', 'dokter', 'pasien'] as $role) {
+        foreach ([
+            'admin' => 'Manajemen Poli',
+            'dokter' => 'Jadwal Periksa',
+            'pasien' => 'Pendaftaran Periksa',
+        ] as $role => $expectedMenuItem) {
             $user = User::factory()->create([
                 'role' => $role,
                 'password' => 'old-password',
@@ -164,6 +169,15 @@ class CapstoneFeaturesTest extends TestCase
 
             $this->actingAs($user)
                 ->get(route('profile.edit'))
+                ->assertOk()
+                ->assertSee('Nama Lengkap')
+                ->assertSee('Informasi Profil')
+                ->assertSee('Ganti Password')
+                ->assertSee('No. KTP')
+                ->assertSee('Keluar')
+                ->assertSee($expectedMenuItem);
+
+            $this->get(route('profile.edit', ['tab' => 'password']))
                 ->assertOk()
                 ->assertSee('Password Lama')
                 ->assertSee('Password Baru')
@@ -173,7 +187,7 @@ class CapstoneFeaturesTest extends TestCase
                 'current_password' => 'old-password',
                 'password' => 'new-password',
                 'password_confirmation' => 'new-password',
-            ])->assertRedirect(route('profile.edit'))
+            ])->assertRedirect(route('profile.edit', ['tab' => 'password']))
                 ->assertSessionHas('success', 'Password berhasil diperbarui.');
 
             $this->assertTrue(Hash::check('new-password', $user->fresh()->password));
@@ -184,6 +198,75 @@ class CapstoneFeaturesTest extends TestCase
             'password' => 'new-password',
             'password_confirmation' => 'does-not-match',
         ])->assertSessionHasErrors(['current_password', 'password_confirmation']);
+    }
+
+    public function test_user_can_update_profile_details_without_changing_role(): void
+    {
+        $user = User::factory()->create([
+            'role' => 'pasien',
+            'nama' => 'Nama Lama',
+            'email' => 'lama@example.test',
+        ]);
+
+        $this->actingAs($user)
+            ->put(route('profile.update'), [
+                'nama' => 'Nama Baru',
+                'no_ktp' => '1234567890123456',
+                'email' => 'baru@example.test',
+                'no_hp' => '08123456789',
+                'alamat' => 'Jl. Sehat No. 1',
+                'role' => 'admin',
+            ])
+            ->assertRedirect(route('profile.edit'))
+            ->assertSessionHas('success', 'Profil berhasil diperbarui.');
+
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'nama' => 'Nama Baru',
+            'no_ktp' => '1234567890123456',
+            'email' => 'baru@example.test',
+            'no_hp' => '08123456789',
+            'alamat' => 'Jl. Sehat No. 1',
+            'role' => 'pasien',
+        ]);
+    }
+
+    public function test_profile_update_rejects_an_email_used_by_another_user(): void
+    {
+        $user = User::factory()->create(['nama' => 'Nama Lama']);
+        $otherUser = User::factory()->create(['email' => 'dipakai@example.test']);
+
+        $this->actingAs($user)
+            ->put(route('profile.update'), [
+                'nama' => 'Tidak tersimpan',
+                'no_ktp' => '1234567890123456',
+                'email' => $otherUser->email,
+            ])
+            ->assertSessionHasErrors(['email']);
+
+        $this->assertSame('Nama Lama', $user->fresh()->nama);
+    }
+
+    public function test_user_can_update_profile_when_no_ktp_is_not_set_yet(): void
+    {
+        $user = User::factory()->create([
+            'nama' => 'Nama Lama',
+            'no_ktp' => null,
+        ]);
+
+        $this->actingAs($user)
+            ->put(route('profile.update'), [
+                'nama' => 'Nama Diperbarui',
+                'email' => $user->email,
+            ])
+            ->assertRedirect(route('profile.edit'))
+            ->assertSessionHas('success', 'Profil berhasil diperbarui.');
+
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'nama' => 'Nama Diperbarui',
+            'no_ktp' => null,
+        ]);
     }
 
     public function test_admin_can_export_all_three_management_datasets_as_excel_and_pdf(): void
@@ -201,9 +284,29 @@ class CapstoneFeaturesTest extends TestCase
         $this->actingAs($admin);
 
         foreach (['dokter', 'pasien', 'obat'] as $type) {
-            $this->get(route('admin.export', ['type' => $type, 'format' => 'excel']))
+            $excelResponse = $this->get(route('admin.export', ['type' => $type, 'format' => 'excel']))
                 ->assertOk()
                 ->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+
+            if ($type === 'obat') {
+                $path = tempnam(sys_get_temp_dir(), 'poliklinik-export-');
+
+                try {
+                    file_put_contents($path, $excelResponse->streamedContent());
+                    $sheet = IOFactory::load($path)->getActiveSheet();
+
+                    $this->assertSame('Data Obat', $sheet->getCell('A1')->getValue());
+                    $this->assertSame('Nama Obat', $sheet->getCell('A2')->getValue());
+                    $this->assertSame('Vitamin C', $sheet->getCell('A3')->getValue());
+                    $this->assertSame(12, $sheet->getCell('C3')->getValue());
+                    $this->assertTrue($sheet->getStyle('A1')->getFont()->getBold());
+                    $this->assertSame('ffe8edf5', strtolower($sheet->getStyle('A2')->getFill()->getStartColor()->getARGB()));
+                } finally {
+                    if (file_exists($path)) {
+                        unlink($path);
+                    }
+                }
+            }
 
             $this->get(route('admin.export', ['type' => $type, 'format' => 'pdf']))
                 ->assertOk()

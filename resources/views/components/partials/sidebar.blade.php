@@ -8,17 +8,17 @@
                     Poliklinik
                 </div>
 
-                @if(request()->is('admin*'))
+                @if(auth()->user()->role === 'admin')
                 <span
                     class="text-[10px] font-bold uppercase tracking-wider bg-indigo-400/20 text-indigo-300 border border-indigo-400/30 px-2 py-0.5 rounded-md">
                     Admin
                 </span>
-                @elseif(request()->is('dokter*'))
+                @elseif(auth()->user()->role === 'dokter')
                 <span
                     class="text-[10px] font-bold uppercase tracking-wider bg-purple-400/20 text-purple-300 border border-purple-400/30 px-2 py-0.5 rounded-md">
                     Dokter
                 </span>
-                @elseif(request()->is('pasien*'))
+                @elseif(auth()->user()->role === 'pasien')
                 <span
                     class="text-[10px] font-bold uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-md">
                     Pasien
@@ -35,10 +35,11 @@
             $baseLink = 'flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm transition-all duration-200';
             $inactive = 'text-slate-300 hover:bg-white/10 hover:text-white';
             $active = 'bg-gradient-to-r from-white/20 to-white/5 text-white font-semibold border border-indigo-400 border-2';
+            $userRole = auth()->user()->role;
         @endphp
 
         {{-- ================= ADMIN ================= --}}
-        @if(request()->is('admin*'))
+        @if($userRole === 'admin')
 
         <p class="text-xs font-bold uppercase tracking-widest text-indigo-400 px-3 mb-3">
             Menu Admin
@@ -79,7 +80,7 @@
         @endif
 
         {{-- ================= PASIEN ================= --}}
-        @if(request()->is('pasien*'))
+        @if($userRole === 'pasien')
 
         <p class="text-xs uppercase tracking-widest text-indigo-400 px-3 mb-3 mt-6">
             Menu Pasien
@@ -107,7 +108,7 @@
 
 
     {{-- ================ DOKTER ================ --}}
-    @if(request()->is('dokter*'))
+    @if($userRole === 'dokter')
 
     <p class="text-xs uppercase tracking-widest text-indigo-400 px-3 mt-6">
         Menu Dokter
@@ -142,14 +143,6 @@
     </div>
     @endif
 
-    </div>
-
-    <div class="px-3 pb-3">
-        <a href="{{ route('profile.edit') }}"
-           class="{{ $baseLink }} {{ request()->routeIs('profile.*') ? $active : $inactive }}">
-            <i class="fas fa-user-gear w-4 text-center"></i>
-            Profil & Ganti Password
-        </a>
     </div>
 
     {{-- ================= LOGOUT ================= --}}

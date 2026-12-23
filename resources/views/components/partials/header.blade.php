@@ -21,26 +21,35 @@
         <i id="fsIcon" class="fas fa-expand w-5 h-5"></i>
     </button>
 
-    {{-- User Info --}}
-    <div class="flex items-center gap-3">
+    {{-- User Profile --}}
+    <details class="relative">
+        <summary class="flex items-center gap-3 cursor-pointer list-none">
+            <div class="text-right hidden sm:block">
+                <div class="text-sm font-semibold leading-tight">
+                    {{ auth()->user()->nama ?? 'Pengguna' }}
+                </div>
+                <div class="text-xs text-base-content/50 leading-tight">
+                    {{ auth()->user()->role ?? 'Admin Sistem' }}
+                </div>
+            </div>
 
-        <div class="text-right hidden sm:block">
-            <div class="text-sm font-semibold leading-tight">
-                {{ auth()->user()->nama ?? 'Pengguna' }}
+            <div class="avatar">
+                <div class="w-10 h-10 rounded-full bg-primary text-primary-content flex items-center justify-center">
+                    <span class="text-sm font-semibold leading-none">
+                        {{ strtoupper(substr(auth()->user()->nama ?? 'U', 0, 1)) }}
+                    </span>
+                </div>
             </div>
-            <div class="text-xs text-base-content/50 leading-tight">
-                {{ auth()->user()->role ?? 'Admin Sistem' }}
-            </div>
-        </div>
+        </summary>
 
-        <div class="avatar">
-            <div class="w-10 h-10 rounded-full bg-primary text-primary-content flex items-center justify-center">
-                <span class="text-sm font-semibold leading-none">
-                    {{ strtoupper(substr(auth()->user()->nama ?? 'U', 0, 1)) }}
-                </span>
-            </div>
+        <div class="absolute right-0 top-full z-50 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
+            <a href="{{ route('profile.edit') }}"
+               class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-700 transition hover:bg-slate-100 {{ request()->routeIs('profile.*') ? 'font-semibold text-primary' : '' }}">
+                <i class="fas fa-user w-4 text-center"></i>
+                Profil & Ganti Password
+            </a>
         </div>
-    </div>
+    </details>
 
 </header>
 
